@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>김비서</title>
+  <script>
+    (function(){ document.documentElement.setAttribute('data-theme', localStorage.getItem('kim-theme')||'light'); })();
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ── Theme Variables ── */
+    :root {
+      --card-bg:        rgba(255,255,255,0.22);
+      --card-border:    rgba(255,255,255,0.5);
+      --card-shadow:    0 12px 48px rgba(80,40,160,0.18);
+      --inner-bg:       rgba(255,255,255,0.35);
+      --glass-btn:      rgba(255,255,255,0.22);
+      --glass-btn-h:    rgba(255,255,255,0.34);
+      --glass-border:   rgba(255,255,255,0.55);
+      --c-hero:         #ffffff;
+      --c-hero-sub:     rgba(255,255,255,0.82);
+      --c-hero-muted:   rgba(255,255,255,0.55);
+      --c-card:         #1a1a2e;
+      --c-card-sub:     #3a3a5c;
+      --c-card-muted:   #7a7a9a;
+      --orb1: rgba(100,50,240,0.55);
+      --orb2: rgba(220,70,200,0.42);
+      --orb3: rgba(50,110,255,0.38);
+    }
+    [data-theme="dark"] {
+      --card-bg:        rgba(255,255,255,0.07);
+      --card-border:    rgba(255,255,255,0.1);
+      --card-shadow:    0 12px 48px rgba(0,0,0,0.55);
+      --inner-bg:       rgba(255,255,255,0.05);
+      --glass-btn:      rgba(255,255,255,0.1);
+      --glass-btn-h:    rgba(255,255,255,0.17);
+      --glass-border:   rgba(255,255,255,0.14);
+      --c-hero:         #e0e0e0;
+      --c-hero-sub:     #b0b0cc;
+      --c-hero-muted:   #55556a;
+      --c-card:         #e0e0e0;
+      --c-card-sub:     #b0b0cc;
+      --c-card-muted:   #55556a;
+      --orb1: rgba(70,20,200,0.55);
+      --orb2: rgba(140,20,170,0.42);
+      --orb3: rgba(20,60,200,0.38);
+    }
+
+    /* ── Background ── */
+    html, body { min-height: 100%; }
+    body {
+      font-family: 'Apple SD Gothic Neo','Noto Sans KR',system-ui,-apple-system,sans-serif;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow-x: hidden;
+    }
+    .bg {
+      position: fixed; inset: 0; z-index: 0;
+      background: linear-gradient(135deg, #6950e8 0%, #9b44c8 45%, #e86fc7 100%);
+      transition: background 0.5s;
+    }
+    [data-theme="dark"] .bg { background: #0f0f23; }
+
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(100px); z-index: 0;
+      transition: background 0.5s, opacity 0.5s;
+      pointer-events: none;
+    }
+    .orb-1 {
+      width: 650px; height: 650px; top: -160px; left: -140px;
+      background: var(--orb1);
+      animation: drift 20s ease-in-out infinite;
+    }
+    .orb-2 {
+      width: 520px; height: 520px; bottom: -120px; right: -120px;
+      background: var(--orb2);
+      animation: drift 26s ease-in-out infinite reverse;
+    }
+    .orb-3 {
+      width: 380px; height: 380px; top: 38%; left: 62%;
+      background: var(--orb3);
+      animation: drift 18s ease-in-out infinite 6s;
+    }
+    @keyframes drift {
+      0%,100% { transform: translate(0,0) scale(1); }
+      33%      { transform: translate(22px,-18px) scale(1.06); }
+      66%      { transform: translate(-12px,12px) scale(0.96); }
+    }
+
+    /* ── Theme Toggle ── */
+    .toggle {
+      position: fixed; top: 24px; right: 28px; z-index: 200;
+      display: flex; align-items: center; gap: 8px;
+      background: var(--glass-btn);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-radius: 50px; padding: 10px 20px;
+      cursor: pointer; font-size: 13.5px; font-weight: 600;
+      color: var(--c-hero);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .toggle:hover { background: var(--glass-btn-h); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.2); }
+
+    /* ── Content ── */
+    .content {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 840px; padding: 70px 28px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--glass-btn); border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-radius: 50px; padding: 9px 22px;
+      margin-bottom: 32px;
+      font-size: 13px; font-weight: 600; letter-spacing: 0.5px;
+      color: var(--c-hero);
+    }
+
+    h1 {
+      font-size: 62px; font-weight: 900;
+      line-height: 1.08; letter-spacing: -2px;
+      color: var(--c-hero); margin-bottom: 22px;
+    }
+    h1 .hl {
+      background: linear-gradient(100deg, #fce7ff, #c4b5fd 60%, #f9a8d4);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    [data-theme="dark"] h1 .hl {
+      background: linear-gradient(100deg, #a78bfa, #f472b6);
+      -webkit-background-clip: text; background-clip: text;
+    }
+
+    .subtitle {
+      font-size: 17px; line-height: 1.85; color: var(--c-hero-sub); margin-bottom: 52px;
+    }
+
+    .features { display: flex; gap: 18px; justify-content: center; margin-bottom: 52px; flex-wrap: wrap; }
+
+    .feat {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+      border-radius: 24px; padding: 32px 24px; width: 214px;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.28s cubic-bezier(.34,1.56,.64,1), box-shadow 0.28s;
+    }
+    .feat:hover { transform: translateY(-10px); box-shadow: 0 28px 64px rgba(0,0,0,0.22); }
+    .feat-icon  { font-size: 40px; margin-bottom: 16px; }
+    .feat-title { font-size: 15px; font-weight: 700; color: var(--c-card); margin-bottom: 9px; }
+    .feat-desc  { font-size: 12.5px; color: var(--c-card-muted); line-height: 1.7; }
+
+    .cta {
+      display: inline-block;
+      background: rgba(255,255,255,0.24); border: 1.5px solid rgba(255,255,255,0.58);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-radius: 16px; padding: 20px 58px;
+      font-size: 17px; font-weight: 700; color: #fff; text-decoration: none;
+      box-shadow: 0 8px 32px rgba(90,40,200,0.3), inset 0 1px 0 rgba(255,255,255,0.3);
+      transition: transform 0.25s, box-shadow 0.25s, background 0.2s;
+    }
+    [data-theme="dark"] .cta {
+      background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.18);
+      color: #e0e0e0; box-shadow: 0 8px 32px rgba(0,0,0,0.45);
+    }
+    .cta:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 52px rgba(90,40,200,0.38), inset 0 1px 0 rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.32);
+    }
+    [data-theme="dark"] .cta:hover { background: rgba(255,255,255,0.16); box-shadow: 0 20px 52px rgba(0,0,0,0.55); }
+
+    .footer-note { margin-top: 34px; font-size: 13px; color: var(--c-hero-muted); }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <button class="toggle" onclick="toggleTheme()">
+    <span id="ti">🌙</span><span id="tl">다크 모드</span>
+  </button>
+
+  <div class="content">
+    <div class="badge">✦ AI 업무 비서</div>
+
+    <h1>김비서를<br><span class="hl">소개합니다</span></h1>
+
+    <p class="subtitle">
+      복잡한 업무를 한눈에 — 할 일 관리부터 일정, 프로젝트, 매출까지<br>
+      모든 정보를 하나의 대시보드에서 확인하세요.
+    </p>
+
+    <div class="features">
+      <div class="feat">
+        <div class="feat-icon">✅</div>
+        <div class="feat-title">할 일 관리</div>
+        <div class="feat-desc">우선순위별 업무 목록을 한눈에 파악</div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">📅</div>
+        <div class="feat-title">주간 일정</div>
+        <div class="feat-desc">이번 주 전체 일정을 요일별로 정리</div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">📊</div>
+        <div class="feat-title">프로젝트 &amp; 매출</div>
+        <div class="feat-desc">진행률과 매출 현황을 실시간으로 추적</div>
+      </div>
+    </div>
+
+    <a href="dashboard.html" class="cta">내 대시보드 보기 →</a>
+
+    <p class="footer-note">마케팅팀 · 2026년 3월</p>
+  </div>
+
+  <script>
+    function syncUI() {
+      const t = document.documentElement.getAttribute('data-theme');
+      document.getElementById('ti').textContent = t === 'dark' ? '☀️' : '🌙';
+      document.getElementById('tl').textContent = t === 'dark' ? '라이트 모드' : '다크 모드';
+    }
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('kim-theme', next);
+      syncUI();
+    }
+    syncUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Start-Process \"C:\\\\Users\\\\허영만\\\\OneDrive\\\\Desktop\\\\김비서-데이터\\\\index.html\")",
+      "PowerShell(Start-Process \"C:\\\\Users\\\\�㿵��\\\\OneDrive\\\\Desktop\\\\���-������\\\\index.html\")",
+      "WebFetch(domain:www.gsc.coffee)",
+      "mcp__Claude_in_Chrome__navigate",
+      "mcp__Claude_in_Chrome__browser_batch",
+      "mcp__Claude_in_Chrome__computer",
+      "mcp__Claude_in_Chrome__tabs_create_mcp",
+      "mcp__Claude_Preview__preview_start",
+      "mcp__Control_Chrome__open_url",
+      "Bash(git init *)",
+      "Bash(git config *)",
+      "Bash(git add *)"
+    ]
+  }
+}

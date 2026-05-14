@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="800" height="200" viewBox="0 0 800 200">
+
+  <defs>
+
+    <!-- Drop shadow -->
+    <filter id="sh" x="-14%" y="-22%" width="128%" height="155%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#00000016"/>
+    </filter>
+
+    <!-- Arrowhead -->
+    <marker id="arr" viewBox="0 0 12 12" refX="10" refY="6"
+            markerWidth="12" markerHeight="12"
+            markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#94a3b8"/>
+    </marker>
+
+    <!-- Box gradients (top lighter → bottom pastel) -->
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#dbeafe"/>
+      <stop offset="100%" stop-color="#bfdbfe"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#dcfce7"/>
+      <stop offset="100%" stop-color="#bbf7d0"/>
+    </linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#fefce8"/>
+      <stop offset="100%" stop-color="#fef9c3"/>
+    </linearGradient>
+    <linearGradient id="g4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#ffedd5"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+    <linearGradient id="g5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#f3e8ff"/>
+      <stop offset="100%" stop-color="#e9d5ff"/>
+    </linearGradient>
+
+  </defs>
+
+  <!-- ── Background ── -->
+  <rect width="800" height="200" fill="#ffffff" rx="14"/>
+
+  <!-- ── Connector track (behind arrows) ── -->
+  <line x1="81" y1="100" x2="721" y2="100"
+        stroke="#e2e8f0" stroke-width="2" stroke-dasharray="0"/>
+
+  <!-- ── Arrows ── -->
+  <!-- 기획 → 제작 -->
+  <line x1="144" y1="100" x2="180" y2="100"
+        stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+  <!-- 제작 → 검토 -->
+  <line x1="304" y1="100" x2="340" y2="100"
+        stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+  <!-- 검토 → 배포 -->
+  <line x1="464" y1="100" x2="500" y2="100"
+        stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+  <!-- 배포 → 분석 -->
+  <line x1="624" y1="100" x2="660" y2="100"
+        stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════
+       Step boxes  (x, width=112  center=x+56)
+       Gap between boxes = 48px
+       Margins: left 25px, right 23px
+  ══════════════════════════════════════ -->
+
+  <!-- ── 01 기획 (파스텔 블루) ── -->
+  <rect x="25" y="60" width="112" height="80" rx="14"
+        fill="url(#g1)" stroke="#93c5fd" stroke-width="1.5"
+        filter="url(#sh)"/>
+  <!-- accent top bar -->
+  <rect x="25" y="60" width="112" height="5" rx="4"
+        fill="#93c5fd"/>
+  <text x="81" y="91"
+        text-anchor="middle" dominant-baseline="auto"
+        font-family="'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"
+        font-size="9.5" font-weight="700" fill="#7ea8cf" letter-spacing="1.8">
+    STEP 01
+  </text>
+  <text x="81" y="117"
+        text-anchor="middle" dominant-baseline="auto"
+        font-family="'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"
+        font-size="19" font-weight="800" fill="#1e40af">
+    기획
+  </text>
+
+  <!-- ── 02 제작 (파스텔 그린) ── -->
+  <rect x="185" y="60" width="112" height="80" rx="14"
+        fill="url(#g2)" stroke="#86efac" stroke-width="1.5"
+        filter="url(#sh)"/>
+  <rect x="185" y="60" width="112" height="5" rx="4"
+        fill="#86efac"/>
+  <text x="241" y="91"
+        text-anchor="middle" dominant-baseline="auto"
+        font-family="'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"
+        font-size="9.5" font-weight="700" fill="#4d9969" letter-spacing="1.8">
+    STEP 02
+  </text>
+  <text x="241" y="117"
+        text-anchor="middle" dominant-baseline="auto"
+        font-family="'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"
+        font-size="19" font-weight="800" fill="#166534">
+    제작
+  </text>
+
+  <!-- ── 03 검토 (파스텔 옐로) ── -->
+  <rect x="345" y="60" width="112" height="80" rx="14"
+        fill="url(#g3)" stroke="#fde047" stroke-width="1.5"
+        filter="url(#sh)"/>
+  <rect x="345" y="60" width="112" height="5" rx="4"
+        fill="#fde047"/>
+  <text x="401" y="91"
+        text-anchor="middle" dominant-baseline="auto"
+        font-family="'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"
+        font-size="9.5" font-weight="700" fill="#a08840" letter-spacing="1.8">
+    STEP 03
+  </text>
+  <text x="401" y="117"
+        text-anchor="middle" dominant-baseline="auto"
+        font-family="'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"
+        font-size="19" font-weight="800" fill="#854d0e">
+    검토
+  </text>
+
+  <!-- ── 04 배포 (파스텔 오렌지) ── -->
+  <rect x="505" y="60" width="112" height="80" rx="14"
+        fill="url(#g4)" stroke="#fdba74" stroke-width="1.5"
+        filter="url(#sh)"/>
+  <rect x="505" y="60" width="112" height="5" rx="4"
+        fill="#fdba74"/>
+  <text x="561" y="91"
+        text-anchor="middle" dominant-baseline="auto"
+        font-family="'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"
+        font-size="9.5" font-weight="700" fill="#a07040" letter-spacing="1.8">
+    STEP 04
+  </text>
+  <text x="561" y="117"
+        text-anchor="middle" dominant-baseline="auto"
+        font-family="'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"
+        font-size="19" font-weight="800" fill="#9a3412">
+    배포
+  </text>
+
+  <!-- ── 05 분석 (파스텔 퍼플) ── -->
+  <rect x="665" y="60" width="112" height="80" rx="14"
+        fill="url(#g5)" stroke="#c084fc" stroke-width="1.5"
+        filter="url(#sh)"/>
+  <rect x="665" y="60" width="112" height="5" rx="4"
+        fill="#c084fc"/>
+  <text x="721" y="91"
+        text-anchor="middle" dominant-baseline="auto"
+        font-family="'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"
+        font-size="9.5" font-weight="700" fill="#8a5aac" letter-spacing="1.8">
+    STEP 05
+  </text>
+  <text x="721" y="117"
+        text-anchor="middle" dominant-baseline="auto"
+        font-family="'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"
+        font-size="19" font-weight="800" fill="#6b21a8">
+    분석
+  </text>
+
+</svg>

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>매출 분석 차트</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      background: #f0f4f8;
+      color: #1e293b;
+      padding: 44px 20px 64px;
+      margin: 0;
+    }
+
+    .page { max-width: 920px; margin: 0 auto; }
+
+    /* ── Navigation Menu ── */
+    nav {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(255,255,255,0.95);
+      border-bottom: 1px solid #ddd;
+      backdrop-filter: blur(20px);
+      padding: 0 20px;
+      display: flex; gap: 0;
+      align-items: stretch;
+      margin: 0 -20px 20px -20px;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    .nav-item {
+      padding: 14px 18px;
+      border-bottom: 3px solid transparent;
+      text-decoration: none;
+      font-size: 13.5px; font-weight: 600;
+      color: #888;
+      transition: color 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+
+    .nav-item:hover {
+      color: #2563eb;
+    }
+
+    .nav-item.active {
+      color: #2563eb;
+      border-bottom-color: #2563eb;
+    }
+
+    /* ── Header ── */
+    header { text-align: center; margin-bottom: 36px; }
+    .doc-badge {
+      display: inline-block;
+      background: #dbeafe; color: #1d4ed8;
+      font-size: 11px; font-weight: 800;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 5px 15px; border-radius: 50px; margin-bottom: 14px;
+    }
+    header h1 { font-size: 28px; font-weight: 900; color: #0f172a; letter-spacing: -0.5px; margin-bottom: 8px; }
+    header .period { font-size: 13.5px; color: #64748b; }
+
+    /* ── KPI Row ── */
+    .kpi-row { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .kpi {
+      flex: 1; min-width: 180px;
+      background: #fff; border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.07);
+      border-top: 3px solid transparent;
+    }
+    .kpi-blue   { border-top-color: #2563eb; }
+    .kpi-green  { border-top-color: #059669; }
+    .kpi-cyan   { border-top-color: #0891b2; }
+    .kpi-label  { font-size: 11px; font-weight: 700; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+    .kpi-val    { font-size: 22px; font-weight: 900; color: #0f172a; line-height: 1; }
+    .kpi-val em { font-size: 13px; font-weight: 500; font-style: normal; color: #64748b; margin-left: 2px; }
+    .kpi-cap    { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+
+    /* ── Chart Card ── */
+    .chart-card {
+      background: #fff; border-radius: 18px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.07);
+      margin-bottom: 24px;
+    }
+    .chart-hd { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+    .chart-title { font-size: 15.5px; font-weight: 800; color: #0f172a; }
+    .chart-sub   { font-size: 12.5px; color: #94a3b8; margin-bottom: 20px; }
+    svg { width: 100%; display: block; overflow: visible; }
+
+    /* ── Tooltip ── */
+    .tooltip {
+      position: fixed;
+      background: rgba(15,23,42,0.93);
+      color: #f8fafc;
+      font-size: 12.5px; line-height: 1.65;
+      padding: 9px 14px; border-radius: 9px;
+      pointer-events: none; opacity: 0;
+      transition: opacity 0.12s;
+      white-space: nowrap; z-index: 9999;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.28);
+    }
+    .tip-date { font-weight: 700; color: #e2e8f0; }
+    .tip-val  { color: #7dd3fc; font-weight: 700; }
+
+    /* ── Footer ── */
+    .page-footer {
+      text-align: center; font-size: 12px; color: #cbd5e1; margin-top: 8px;
+    }
+
+    /* ── Print ── */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .chart-card, .kpi { box-shadow: none; border: 1px solid #e2e8f0; page-break-inside: avoid; }
+      .tooltip { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="meeting-result.html" class="nav-item">📋 회의록</a>
+  <a href="dashboard.html" class="nav-item">📊 대시보드</a>
+  <a href="chart.html" class="nav-item">💹 매출 현황</a>
+  <a href="diagram.svg" class="nav-item">🔄 업무 프로세스</a>
+  <a href="report.html" class="nav-item">📈 사이트 분석</a>
+</nav>
+
+<div class="page">
+
+  <header>
+    <div class="doc-badge">Sales Analytics</div>
+    <h1>매출 데이터 분석</h1>
+    <p class="period">2026년 1월 5일 ~ 2월 10일 &nbsp;·&nbsp; 6개 제품 &nbsp;·&nbsp; 30건 거래</p>
+  </header>
+
+  <div class="kpi-row">
+    <div class="kpi kpi-blue">
+      <div class="kpi-label">누적 총매출</div>
+      <div class="kpi-val">71,006,000<em>원</em></div>
+      <div class="kpi-cap">30건 거래</div>
+    </div>
+    <div class="kpi kpi-green">
+      <div class="kpi-label">1월 매출</div>
+      <div class="kpi-val">46,499,000<em>원</em></div>
+      <div class="kpi-cap">21건 거래</div>
+    </div>
+    <div class="kpi kpi-cyan">
+      <div class="kpi-label">2월 매출 (~2/10)</div>
+      <div class="kpi-val">24,507,000<em>원</em></div>
+      <div class="kpi-cap">9건 거래</div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-hd">
+      <span class="chart-title">날짜별 매출 추이</span>
+    </div>
+    <div class="chart-sub">거래일 기준 일별 매출 합계 (단위: 만원) — 점 위에 마우스를 올리면 상세 금액</div>
+    <svg id="svgLine"></svg>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-hd">
+      <span class="chart-title">제품별 총 매출 비교</span>
+    </div>
+    <div class="chart-sub">전체 기간 제품별 매출 합계, 높은 순 정렬 (단위: 만원) — 막대 위에 마우스를 올리면 상세 금액</div>
+    <svg id="svgBar"></svg>
+  </div>
+
+  <p class="page-footer">데이터 출처: 매출데이터.csv &nbsp;·&nbsp; 집계 기간 2026-01-05 ~ 2026-02-10 &nbsp;·&nbsp; by 김비서</p>
+</div>
+
+<div class="tooltip" id="tip"></div>
+
+<script>
+(function () {
+  /* ═══════════════════════════════
+     DATA
+  ═══════════════════════════════ */
+  const LINE_DATA = [
+    { lbl: '1/05', date: '2026-01-05', v: 7075000  },
+    { lbl: '1/08', date: '2026-01-08', v: 8413000  },
+    { lbl: '1/12', date: '2026-01-12', v: 4135000  },
+    { lbl: '1/15', date: '2026-01-15', v: 8122000  },
+    { lbl: '1/19', date: '2026-01-19', v: 5060000  },
+    { lbl: '1/22', date: '2026-01-22', v: 9029000  },
+    { lbl: '1/26', date: '2026-01-26', v: 4665000  },
+    { lbl: '2/01', date: '2026-02-01', v: 10110000 },
+    { lbl: '2/05', date: '2026-02-05', v: 6195000  },
+    { lbl: '2/10', date: '2026-02-10', v: 8202000  },
+  ];
+
+  const BAR_DATA = [
+    { name: '무선 이어폰',     v: 28836000 },
+    { name: '텀블러',          v: 11525000 },
+    { name: '블루투스 스피커', v:  9600000 },
+    { name: '보조배터리',      v:  9030000 },
+    { name: '에코백',          v:  6165000 },
+    { name: '무선 충전기',     v:  5850000 },
+  ];
+
+  /* ═══════════════════════════════
+     HELPERS
+  ═══════════════════════════════ */
+  const NS  = 'http://www.w3.org/2000/svg';
+  const mk  = (tag, a = {}) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(a)) e.setAttribute(k, v);
+    return e;
+  };
+  const addTxt = (parent, content, a) => {
+    const e = mk('text', a);
+    e.textContent = content;
+    parent.append(e);
+    return e;
+  };
+  const comma   = n => n.toLocaleString('ko-KR');
+  const wan     = n => comma(Math.round(n / 10000)) + '만';
+  const wanFull = n => comma(n) + '원';
+
+  /* ═══════════════════════════════
+     TOOLTIP
+  ═══════════════════════════════ */
+  const tipEl = document.getElementById('tip');
+
+  function showTip(e, html) {
+    tipEl.innerHTML = html;
+    tipEl.style.opacity = '1';
+    posTip(e);
+  }
+  function posTip(e) {
+    const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+    let x = e.clientX - tw / 2;
+    let y = e.clientY - th - 14;
+    x = Math.max(4, Math.min(x, window.innerWidth - tw - 4));
+    if (y < 4) y = e.clientY + 14;
+    tipEl.style.left = x + 'px';
+    tipEl.style.top  = y + 'px';
+  }
+  const hideTip = () => (tipEl.style.opacity = '0');
+
+  /* ═══════════════════════════════
+     LINE CHART
+  ═══════════════════════════════ */
+  (function () {
+    const svg = document.getElementById('svgLine');
+    const W = 840, H = 300;
+    const ML = 76, MR = 28, MT = 34, MB = 52;
+    const CW = W - ML - MR, CH = H - MT - MB;
+    const N = LINE_DATA.length, YMAX = 12000000;
+
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+    const px = i => ML + (i / (N - 1)) * CW;
+    const py = v => MT + CH * (1 - v / YMAX);
+
+    /* — Defs — */
+    const defs = mk('defs');
+
+    const aGrad = mk('linearGradient', { id: 'aG', x1: 0, y1: 0, x2: 0, y2: 1 });
+    aGrad.append(
+      mk('stop', { offset: '0%',   'stop-color': '#3b82f6', 'stop-opacity': 0.28 }),
+      mk('stop', { offset: '100%', 'stop-color': '#3b82f6', 'stop-opacity': 0.02 })
+    );
+
+    const lGrad = mk('linearGradient', { id: 'lG', x1: 0, y1: 0, x2: 1, y2: 0 });
+    lGrad.append(
+      mk('stop', { offset: '0%',   'stop-color': '#2563eb' }),
+      mk('stop', { offset: '100%', 'stop-color': '#06b6d4' })
+    );
+
+    defs.append(aGrad, lGrad);
+    svg.append(defs);
+
+    /* — Y Grid + Labels — */
+    [0, 2, 4, 6, 8, 10, 12].forEach(m => {
+      const y = py(m * 1000000);
+      svg.append(mk('line', {
+        x1: ML, y1: y, x2: W - MR, y2: y,
+        stroke: m === 0 ? '#94a3b8' : '#f1f5f9', 'stroke-width': 1
+      }));
+      addTxt(svg, m === 0 ? '0' : m * 100 + '만', {
+        x: ML - 8, y: y + 4.5,
+        'text-anchor': 'end', 'font-size': 11, fill: '#94a3b8'
+      });
+    });
+
+    /* — Month labels + separator — */
+    LINE_DATA.forEach((d, i) => {
+      const x = px(i);
+      if (i === 0) {
+        addTxt(svg, '1월', { x, y: MT - 12, 'font-size': 10.5, fill: '#94a3b8', 'font-weight': 700 });
+      }
+      if (d.lbl === '2/01') {
+        svg.append(mk('line', {
+          x1: x, y1: MT, x2: x, y2: MT + CH,
+          stroke: '#e2e8f0', 'stroke-width': 1, 'stroke-dasharray': '4 3'
+        }));
+        addTxt(svg, '2월', { x: x + 6, y: MT - 12, 'font-size': 10.5, fill: '#94a3b8', 'font-weight': 700 });
+      }
+      addTxt(svg, d.lbl, {
+        x, y: MT + CH + 19,
+        'text-anchor': 'middle', 'font-size': 11.5, fill: '#64748b'
+      });
+    });
+
+    /* — Area fill — */
+    const coords = LINE_DATA.map((d, i) => `${px(i)},${py(d.v)}`).join('L');
+    svg.append(mk('path', {
+      d: `M${coords}L${px(N - 1)},${MT + CH}L${ML},${MT + CH}Z`,
+      fill: 'url(#aG)'
+    }));
+
+    /* — Line path — */
+    const linePath = mk('path', {
+      d: `M${coords}`,
+      fill: 'none', stroke: 'url(#lG)',
+      'stroke-width': 2.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+    });
+    svg.append(linePath);
+
+    /* — Animate line (draw-on effect) — */
+    const len = linePath.getTotalLength();
+    linePath.setAttribute('stroke-dasharray', len);
+    linePath.setAttribute('stroke-dashoffset', len);
+    requestAnimationFrame(() => {
+      linePath.style.transition = 'stroke-dashoffset 1.7s cubic-bezier(.4,0,.2,1)';
+      linePath.setAttribute('stroke-dashoffset', 0);
+    });
+
+    /* — Dots + hover targets — */
+    LINE_DATA.forEach((d, i) => {
+      const x = px(i), y = py(d.v);
+      svg.append(mk('circle', { cx: x, cy: y, r: 5, fill: '#2563eb', stroke: '#fff', 'stroke-width': 2.5 }));
+      const ht = mk('circle', { cx: x, cy: y, r: 20, fill: 'transparent', style: 'cursor:pointer' });
+      ht.addEventListener('mouseenter', e => showTip(e,
+        `<div class="tip-date">${d.date}</div><div class="tip-val">${wanFull(d.v)}</div>`));
+      ht.addEventListener('mousemove', posTip);
+      ht.addEventListener('mouseleave', hideTip);
+      svg.append(ht);
+    });
+
+    /* — Axes — */
+    svg.append(
+      mk('line', { x1: ML, y1: MT,      x2: ML,      y2: MT + CH, stroke: '#cbd5e1', 'stroke-width': 1 }),
+      mk('line', { x1: ML, y1: MT + CH, x2: W - MR,  y2: MT + CH, stroke: '#cbd5e1', 'stroke-width': 1 })
+    );
+  })();
+
+  /* ═══════════════════════════════
+     BAR CHART
+  ═══════════════════════════════ */
+  (function () {
+    const svg = document.getElementById('svgBar');
+    const W = 840, H = 320;
+    const ML = 144, MR = 80, MT = 24, MB = 42;
+    const CW = W - ML - MR, CH = H - MT - MB;
+    const N = BAR_DATA.length, XMAX = 30000000;
+
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+    const slotH  = CH / N;
+    const BAR_H  = Math.floor(slotH * 0.54);
+    const bx     = v => (v / XMAX) * CW;
+    const by     = i => MT + i * slotH + (slotH - BAR_H) / 2;
+
+    /* — Bar gradient defs — */
+    const defs = mk('defs');
+    const PALETTES = [
+      ['#059669', '#34d399'],
+      ['#0891b2', '#22d3ee'],
+      ['#10b981', '#6ee7b7'],
+      ['#0284c7', '#38bdf8'],
+      ['#047857', '#86efac'],
+      ['#0369a1', '#7dd3fc'],
+    ];
+    PALETTES.forEach(([c1, c2], i) => {
+      const g = mk('linearGradient', { id: `bg${i}`, x1: 0, y1: 0, x2: 1, y2: 0 });
+      g.append(
+        mk('stop', { offset: '0%',   'stop-color': c1 }),
+        mk('stop', { offset: '100%', 'stop-color': c2 })
+      );
+      defs.append(g);
+    });
+    svg.append(defs);
+
+    /* — X Grid + Labels — */
+    [0, 5, 10, 15, 20, 25, 30].forEach(m => {
+      const x = ML + bx(m * 1000000);
+      svg.append(mk('line', {
+        x1: x, y1: MT, x2: x, y2: MT + CH,
+        stroke: m === 0 ? '#94a3b8' : '#f1f5f9', 'stroke-width': 1
+      }));
+      addTxt(svg, m === 0 ? '0' : m * 100 + '만', {
+        x, y: MT + CH + 18,
+        'text-anchor': 'middle', 'font-size': 11, fill: '#94a3b8'
+      });
+    });
+
+    /* — Bars — */
+    BAR_DATA.forEach((d, i) => {
+      const y = by(i);
+      const targetW = bx(d.v);
+
+      /* product name */
+      addTxt(svg, d.name, {
+        x: ML - 10, y: y + BAR_H / 2 + 4.5,
+        'text-anchor': 'end', 'font-size': 12.5, fill: '#334155', 'font-weight': 600
+      });
+
+      /* track (background) */
+      svg.append(mk('rect', { x: ML, y, width: CW, height: BAR_H, rx: 5, fill: '#f8fafc' }));
+
+      /* animated bar */
+      const bar = mk('rect', { x: ML, y, width: 0, height: BAR_H, rx: 5, fill: `url(#bg${i})` });
+      svg.append(bar);
+
+      /* value label */
+      const vLabel = mk('text', {
+        x: ML + 8, y: y + BAR_H / 2 + 4.5,
+        'text-anchor': 'start', 'font-size': 12, fill: '#334155', 'font-weight': 700, opacity: 0
+      });
+      vLabel.textContent = wan(d.v) + '원';
+      svg.append(vLabel);
+
+      /* hover target */
+      const ht = mk('rect', { x: ML, y: y - 2, width: CW, height: BAR_H + 4, rx: 5, fill: 'transparent', style: 'cursor:pointer' });
+      ht.addEventListener('mouseenter', e => {
+        bar.style.filter = 'brightness(1.12) saturate(1.15)';
+        showTip(e, `<div class="tip-date">${d.name}</div><div class="tip-val">${wanFull(d.v)}</div>`);
+      });
+      ht.addEventListener('mousemove', posTip);
+      ht.addEventListener('mouseleave', () => { bar.style.filter = ''; hideTip(); });
+      svg.append(ht);
+
+      /* grow animation */
+      const delay = i * 110;
+      const duration = 820;
+      const easeOut = t => 1 - Math.pow(1 - t, 3);
+      let t0 = null;
+
+      setTimeout(() => {
+        requestAnimationFrame(function step(ts) {
+          if (!t0) t0 = ts;
+          const prog = Math.min((ts - t0) / duration, 1);
+          const w = easeOut(prog) * targetW;
+          bar.setAttribute('width', w);
+          vLabel.setAttribute('x', ML + w + 8);
+          vLabel.setAttribute('opacity', prog);
+          if (prog < 1) requestAnimationFrame(step);
+        });
+      }, delay);
+    });
+
+    /* — Axes — */
+    svg.append(
+      mk('line', { x1: ML, y1: MT,      x2: ML,      y2: MT + CH, stroke: '#cbd5e1', 'stroke-width': 1 }),
+      mk('line', { x1: ML, y1: MT + CH, x2: W - MR,  y2: MT + CH, stroke: '#cbd5e1', 'stroke-width': 1 })
+    );
+  })();
+
+})();
+
+  function setActiveNav() {
+    const currentPage = window.location.pathname.split('/').pop() || 'chart.html';
+    document.querySelectorAll('.nav-item').forEach(item => {
+      const href = item.getAttribute('href');
+      if (href === currentPage) {
+        item.classList.add('active');
+      } else {
+        item.classList.remove('active');
+      }
+    });
+  }
+  setActiveNav();
+
+</script>
+</body>
+</html>
